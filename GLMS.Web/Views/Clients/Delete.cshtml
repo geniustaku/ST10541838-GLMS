@@ -1,0 +1,36 @@
+@model Client
+@{
+    ViewData["Title"] = "Delete Client";
+    int contractCount = ViewBag.ContractCount ?? 0;
+}
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-trash me-1"></i>Clients</span>
+        <h2>Delete Client</h2>
+        <p>This action permanently removes the client record.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        @if (contractCount > 0)
+        {
+            <div class="alert alert-danger" style="border-left: 4px solid #b91c1c;">
+                <h5 class="alert-heading"><i class="bi bi-shield-exclamation me-2"></i>Cannot delete</h5>
+                <p class="mb-0"><strong>@Model.Name</strong> has @contractCount contract(s). Remove or reassign those contracts first.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        }
+        else
+        {
+            <p>Are you sure you want to delete <strong>@Model.Name</strong>?</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        }
+    </div>
+</div>

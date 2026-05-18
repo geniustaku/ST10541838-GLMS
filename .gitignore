@@ -1,0 +1,32 @@
+## .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+
+## App secrets (NEVER commit)
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.local.json
+*.env
+.env
+
+## Uploaded files & runtime artefacts
+GLMS.Web/wwwroot/uploads/*
+!GLMS.Web/wwwroot/uploads/.gitkeep
+GLMS.Web/wwwroot/audit.log
+
+## OS
+.DS_Store
+Thumbs.db
+*.swp
+
+## Logs
+*.log
+logs/
+
+## Rider / VS Code
+.idea/
+.vscode/

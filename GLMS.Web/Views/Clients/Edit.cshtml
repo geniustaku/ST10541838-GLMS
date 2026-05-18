@@ -1,0 +1,43 @@
+@model Client
+@{ ViewData["Title"] = "Edit Client"; }
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-pencil-square me-1"></i>Clients</span>
+        <h2>Edit Client</h2>
+        <p>Update contact information.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" method="post" novalidate>
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Region" class="form-label fw-semibold"></label>
+                    <input asp-for="Region" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ContactEmail" class="form-label fw-semibold"></label>
+                    <input asp-for="ContactEmail" class="form-control" type="email" />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ContactPhone" class="form-label fw-semibold"></label>
+                    <input asp-for="ContactPhone" class="form-control" />
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

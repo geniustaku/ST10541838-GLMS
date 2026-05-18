@@ -1,0 +1,52 @@
+@model Client
+@{ ViewData["Title"] = Model.Name; }
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-person me-1"></i>Client profile</span>
+        <h2>@Model.Name</h2>
+        <p>@Model.Region — @Model.Contracts.Count contract(s) on file.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Contact details</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-4 text-muted">Email</dt><dd class="col-sm-8">@Model.ContactEmail</dd>
+                    <dt class="col-sm-4 text-muted">Phone</dt><dd class="col-sm-8">@Model.ContactPhone</dd>
+                    <dt class="col-sm-4 text-muted">Region</dt><dd class="col-sm-8">@Model.Region</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Contracts (@Model.Contracts.Count)</div>
+            <div class="card-body p-0">
+                @if (!Model.Contracts.Any())
+                {
+                    <div class="text-muted text-center py-3">No contracts.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var c in Model.Contracts)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>#@c.Id — @c.ServiceLevel <span class="text-muted">@c.StartDate.ToString("dd MMM yyyy")</span></span>
+                                <span class="badge-status badge-@c.Status.ToString().ToLower()">@c.Status</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

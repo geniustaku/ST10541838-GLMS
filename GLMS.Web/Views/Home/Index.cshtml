@@ -1,0 +1,113 @@
+@model IEnumerable<Contract>
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <div>
+        <span class="small-label">Workspace overview</span>
+        <h2>Dashboard</h2>
+        <p>Snapshot of clients, contracts and outstanding service requests.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="Contracts" asp-action="Create">
+            <i class="bi bi-plus-circle me-1"></i>New Contract
+        </a>
+        <a class="btn btn-primary btn-sm" asp-controller="ServiceRequests" asp-action="Create">
+            <i class="bi bi-plus-circle me-1"></i>New Service Request
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="icon"><i class="bi bi-people"></i></div>
+            <h6>Clients</h6>
+            <div class="value">@ViewBag.ClientCount</div>
+            <div class="sub">Registered organisations</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="icon"><i class="bi bi-file-earmark-text"></i></div>
+            <h6>Contracts</h6>
+            <div class="value">@ViewBag.ContractCount</div>
+            <div class="sub">All statuses</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="icon" style="background: rgba(22,163,74,0.10); color: var(--success);">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <h6>Active Contracts</h6>
+            <div class="value">@ViewBag.ActiveContracts</div>
+            <div class="sub">Eligible for service requests</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="icon" style="background: rgba(217,119,6,0.10); color: var(--warning);">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+            <h6>Service Requests</h6>
+            <div class="value">@ViewBag.RequestCount</div>
+            <div class="sub">Across all contracts</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Recent contracts</span>
+        <a asp-controller="Contracts" asp-action="Index" class="small">View all &rarr;</a>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inboxes fs-2 d-block mb-2"></i>
+                <p class="mb-0">No contracts yet. Create one to get started.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Client</th>
+                            <th>Service Level</th>
+                            <th>Period</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="text-muted">#@c.Id</td>
+                                <td>
+                                    <div class="fw-semibold">@c.Client?.Name</div>
+                                    <div class="small text-muted">@c.Client?.Region</div>
+                                </td>
+                                <td>@c.ServiceLevel</td>
+                                <td class="small text-muted">
+                                    @c.StartDate.ToString("dd MMM yyyy") &mdash; @c.EndDate.ToString("dd MMM yyyy")
+                                </td>
+                                <td><span class="badge-status badge-@c.Status.ToString().ToLower()">@c.Status</span></td>
+                                <td class="text-end">
+                                    <a asp-controller="Contracts" asp-action="Details" asp-route-id="@c.Id"
+                                       class="btn btn-sm btn-outline-secondary">View</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

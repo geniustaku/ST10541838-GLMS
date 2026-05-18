@@ -1,0 +1,28 @@
+@model ServiceRequest
+@{ ViewData["Title"] = $"Service Request #{Model.Id}"; }
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-clipboard-check me-1"></i>Service Request</span>
+        <h2>Request #@Model.Id</h2>
+        <p>@Model.Contract?.Client?.Name &mdash; Contract #@Model.ContractId</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0 small">
+            <dt class="col-sm-3 text-muted">Contract</dt>
+            <dd class="col-sm-9">
+                <a asp-controller="Contracts" asp-action="Details" asp-route-id="@Model.ContractId">#@Model.ContractId — @Model.Contract?.Client?.Name</a>
+            </dd>
+            <dt class="col-sm-3 text-muted">Description</dt><dd class="col-sm-9">@Model.Description</dd>
+            <dt class="col-sm-3 text-muted">Cost (USD)</dt><dd class="col-sm-9">$@Model.CostUSD.ToString("N2")</dd>
+            <dt class="col-sm-3 text-muted">Cost (ZAR)</dt><dd class="col-sm-9">R@Model.CostZAR.ToString("N2")</dd>
+            <dt class="col-sm-3 text-muted">Status</dt>
+            <dd class="col-sm-9"><span class="badge-status badge-@Model.Status.ToString().ToLower()">@Model.Status</span></dd>
+            <dt class="col-sm-3 text-muted">Created</dt><dd class="col-sm-9">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>

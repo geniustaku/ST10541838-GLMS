@@ -1,0 +1,65 @@
+@model ContractViewModel
+@{ ViewData["Title"] = "Edit Contract"; }
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-pencil-square me-1"></i>Contracts</span>
+        <h2>Edit Contract #@Model.Id</h2>
+        <p>Updating status fires observers (notification + audit log).</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ExistingAgreementPath" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="ClientId" class="form-label fw-semibold"></label>
+                    <select asp-for="ClientId" asp-items="@(ViewBag.Clients as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select"></select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ServiceLevel" class="form-label fw-semibold"></label>
+                    <input asp-for="ServiceLevel" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                    <input asp-for="StartDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="EndDate" class="form-label fw-semibold"></label>
+                    <input asp-for="EndDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Status" class="form-label fw-semibold"></label>
+                    <select asp-for="Status" class="form-select">
+                        @foreach (var s in Enum.GetValues<ContractStatus>())
+                        {
+                            <option value="@s" selected="@(Model.Status == s)">@s</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Signed Agreement (PDF)</label>
+                    @if (!string.IsNullOrEmpty(Model.ExistingAgreementPath))
+                    {
+                        <div class="mb-2 small">
+                            <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                            <a href="@Model.ExistingAgreementPath" target="_blank">View current</a>
+                        </div>
+                    }
+                    <input type="file" name="signedAgreement" class="form-control" accept=".pdf,application/pdf" />
+                    <small class="text-muted">Leave empty to keep the current file.</small>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save changes</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

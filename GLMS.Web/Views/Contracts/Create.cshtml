@@ -1,0 +1,59 @@
+@model ContractViewModel
+@{ ViewData["Title"] = "Create Contract"; }
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-file-earmark-plus me-1"></i>Contracts</span>
+        <h2>New Contract</h2>
+        <p>Set up a contract and optionally attach the signed PDF.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="ClientId" class="form-label fw-semibold"></label>
+                    <select asp-for="ClientId" asp-items="@(ViewBag.Clients as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select">
+                        <option value="">— Select Client —</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ServiceLevel" class="form-label fw-semibold"></label>
+                    <input asp-for="ServiceLevel" class="form-control" placeholder="Premium / Standard / Basic" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                    <input asp-for="StartDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="EndDate" class="form-label fw-semibold"></label>
+                    <input asp-for="EndDate" class="form-control" type="date" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Status" class="form-label fw-semibold"></label>
+                    <select asp-for="Status" class="form-select">
+                        @foreach (var s in Enum.GetValues<ContractStatus>())
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Signed Agreement (PDF only)</label>
+                    <input type="file" name="signedAgreement" class="form-control" accept=".pdf,application/pdf" />
+                    <small class="text-muted">Max 5 MB. PDF only.</small>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Contract</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

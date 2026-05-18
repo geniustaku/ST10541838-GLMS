@@ -1,0 +1,116 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["Controller"]?.ToString();
+    bool IsActive(string controller) => string.Equals(ctrl, controller, StringComparison.OrdinalIgnoreCase);
+    var initials = User.Identity?.IsAuthenticated == true
+        ? (User.Identity.Name ?? "U").Substring(0, 1).ToUpper()
+        : string.Empty;
+    var pageTitle = ViewData["Title"]?.ToString();
+    var isAuthShell = ViewData["AuthShell"] as bool? ?? false;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle &mdash; GLMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (isAuthShell || User.Identity?.IsAuthenticated != true)
+    {
+        @* Login screens render without the sidebar shell. *@
+        @RenderBody()
+    }
+    else
+    {
+        <div class="app-shell">
+            <aside class="sidebar">
+                <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="logo"><i class="bi bi-truck-front"></i></span>
+                    <span>
+                        <span class="brand-name">GLMS</span>
+                        <span class="brand-tag">TechMove Logistics</span>
+                    </span>
+                </a>
+
+                <div class="sidebar-section-label">Workspace</div>
+                <nav class="sidebar-nav">
+                    <a class="sidebar-link @(IsActive("Home") ? "active" : "")"
+                       asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-speedometer2"></i>Dashboard
+                    </a>
+                    <a class="sidebar-link @(IsActive("Clients") ? "active" : "")"
+                       asp-controller="Clients" asp-action="Index">
+                        <i class="bi bi-people"></i>Clients
+                    </a>
+                    <a class="sidebar-link @(IsActive("Contracts") ? "active" : "")"
+                       asp-controller="Contracts" asp-action="Index">
+                        <i class="bi bi-file-earmark-text"></i>Contracts
+                    </a>
+                    <a class="sidebar-link @(IsActive("ServiceRequests") ? "active" : "")"
+                       asp-controller="ServiceRequests" asp-action="Index">
+                        <i class="bi bi-clipboard-check"></i>Service Requests
+                    </a>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="sidebar-user">
+                        <span class="avatar">@initials</span>
+                        <span>
+                            <span class="name">@User.Identity!.Name</span>
+                            <span class="role d-block">Operator</span>
+                        </span>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="sidebar-logout">
+                            <i class="bi bi-box-arrow-right me-1"></i>Sign out
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <div class="main">
+                <header class="topbar">
+                    <nav aria-label="breadcrumb" class="breadcrumb-wrap">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">GLMS</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">@pageTitle</li>
+                        </ol>
+                    </nav>
+                </header>
+
+                <main class="content">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @RenderBody()
+                </main>
+
+                <footer class="content-footer">
+                    ST10541838 &nbsp;|&nbsp; Genius Mhirizhonga &nbsp;|&nbsp; IIE Rosebank College &nbsp;|&nbsp; EAPD7111 GLMS
+                </footer>
+            </div>
+        </div>
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

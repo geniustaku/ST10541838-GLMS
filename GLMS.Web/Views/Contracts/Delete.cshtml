@@ -1,0 +1,36 @@
+@model Contract
+@{
+    ViewData["Title"] = "Delete Contract";
+    int requestCount = ViewBag.RequestCount ?? 0;
+}
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-trash me-1"></i>Contracts</span>
+        <h2>Delete Contract #@Model.Id</h2>
+        <p>This will permanently remove the contract and its agreement file.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        @if (requestCount > 0)
+        {
+            <div class="alert alert-danger" style="border-left: 4px solid #b91c1c;">
+                <h5 class="alert-heading"><i class="bi bi-shield-exclamation me-2"></i>Cannot delete</h5>
+                <p class="mb-0">Contract #@Model.Id has @requestCount service request(s). Remove or close those first.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        }
+        else
+        {
+            <p>Are you sure you want to delete contract <strong>#@Model.Id</strong> (@Model.Client?.Name — @Model.ServiceLevel)?</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        }
+    </div>
+</div>

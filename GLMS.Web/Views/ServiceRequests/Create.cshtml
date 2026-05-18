@@ -1,0 +1,76 @@
+@model ServiceRequestViewModel
+@{
+    ViewData["Title"] = "New Service Request";
+    var rate = ViewBag.Rate as decimal?;
+}
+
+<div class="page-header">
+    <div>
+        <span class="small-label"><i class="bi bi-clipboard-plus me-1"></i>Service Requests</span>
+        <h2>New Service Request</h2>
+        <p>Only Active contracts can receive new requests. ZAR is computed at submission via the Strategy pattern.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ConversionError))
+{
+    <div class="alert alert-warning small">
+        <i class="bi bi-exclamation-triangle me-1"></i>@Model.ConversionError — payments will be saved with ZAR set to 0.
+    </div>
+}
+else if (rate.HasValue)
+{
+    <div class="alert alert-info small">
+        <i class="bi bi-currency-exchange me-1"></i>Live USD → ZAR rate: <strong>1 USD = R @rate.Value.ToString("N4")</strong>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="ContractId" class="form-label fw-semibold">Active Contract</label>
+                    <select asp-for="ContractId" asp-items="@(ViewBag.Contracts as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select">
+                        <option value="">— Select active contract —</option>
+                    </select>
+                    <small class="text-muted">Only Active contracts can receive new requests.</small>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CostUSD" class="form-label fw-semibold"></label>
+                    <input asp-for="CostUSD" type="number" step="0.01" min="0.01" class="form-control" id="usdInput" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Description" rows="3" class="form-control" maxlength="500"></textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Estimated ZAR equivalent (live preview)</label>
+                    <div class="form-control bg-light" id="zarPreview">R 0.00</div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Create Request</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const rate = @(rate.HasValue ? rate.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null");
+        const usd = document.getElementById('usdInput');
+        const out = document.getElementById('zarPreview');
+        function update() {
+            const v = parseFloat(usd.value) || 0;
+            if (rate == null) { out.textContent = 'Rate unavailable'; return; }
+            out.textContent = 'R ' + (v * rate).toFixed(2);
+        }
+        usd?.addEventListener('input', update);
+        update();
+    </script>
+}
