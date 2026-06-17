@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GLMS.Web.Models.Enums;
-using GLMS.Web.Services.Interfaces;
+using GLMS.Web.Services;
 using GLMS.Web.ViewModels;
 
 namespace GLMS.Web.Controllers;
@@ -10,27 +10,22 @@ namespace GLMS.Web.Controllers;
 [Authorize]
 public class ContractsController : Controller
 {
-    private readonly IContractService _contracts;
-    private readonly IClientService _clients;
+    private readonly ApiClient _api;
 
-    public ContractsController(IContractService contracts, IClientService clients)
-    {
-        _contracts = contracts;
-        _clients = clients;
-    }
+    public ContractsController(ApiClient api) => _api = api;
 
     public async Task<IActionResult> Index(DateTime? from, DateTime? to, ContractStatus? status)
     {
         ViewBag.From = from?.ToString("yyyy-MM-dd");
         ViewBag.To = to?.ToString("yyyy-MM-dd");
         ViewBag.Status = status;
-        var contracts = await _contracts.FilterAsync(from, to, status);
+        var contracts = await _api.FilterContractsAsync(from, to, status);
         return View(contracts);
     }
 
     public async Task<IActionResult> Details(int id)
     {
-        var contract = await _contracts.GetByIdAsync(id);
+        var contract = await _api.GetContractAsync(id);
         if (contract == null) return NotFound();
         return View(contract);
     }
@@ -43,7 +38,7 @@ public class ContractsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(ContractViewModel model, IFormFile? signedAgreement)
+    public async Task<IActionResult> Create(ContractViewModel model)
     {
         if (!ModelState.IsValid)
         {
@@ -53,11 +48,11 @@ public class ContractsController : Controller
 
         try
         {
-            await _contracts.CreateAsync(model, signedAgreement);
+            await _api.CreateContractAsync(model);
             TempData["Success"] = "Contract created.";
             return RedirectToAction(nameof(Index));
         }
-        catch (InvalidOperationException ex)
+        catch (ApiException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             await PopulateClientsAsync();
@@ -67,7 +62,7 @@ public class ContractsController : Controller
 
     public async Task<IActionResult> Edit(int id)
     {
-        var contract = await _contracts.GetByIdAsync(id);
+        var contract = await _api.GetContractAsync(id);
         if (contract == null) return NotFound();
 
         await PopulateClientsAsync();
@@ -85,10 +80,9 @@ public class ContractsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, ContractViewModel model, IFormFile? signedAgreement)
+    public async Task<IActionResult> Edit(int id, ContractViewModel model)
     {
         if (id != model.Id) return NotFound();
-
         if (!ModelState.IsValid)
         {
             await PopulateClientsAsync();
@@ -97,11 +91,11 @@ public class ContractsController : Controller
 
         try
         {
-            await _contracts.UpdateAsync(model, signedAgreement);
+            await _api.UpdateContractAsync(model);
             TempData["Success"] = "Contract updated.";
             return RedirectToAction(nameof(Index));
         }
-        catch (InvalidOperationException ex)
+        catch (ApiException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             await PopulateClientsAsync();
@@ -111,7 +105,7 @@ public class ContractsController : Controller
 
     public async Task<IActionResult> Delete(int id)
     {
-        var contract = await _contracts.GetByIdAsync(id);
+        var contract = await _api.GetContractAsync(id);
         if (contract == null) return NotFound();
         ViewBag.RequestCount = contract.ServiceRequests.Count;
         return View(contract);
@@ -123,10 +117,10 @@ public class ContractsController : Controller
     {
         try
         {
-            await _contracts.DeleteAsync(id);
+            await _api.DeleteContractAsync(id);
             TempData["Success"] = "Contract deleted.";
         }
-        catch (InvalidOperationException ex)
+        catch (ApiException ex)
         {
             TempData["Error"] = ex.Message;
         }
@@ -139,10 +133,10 @@ public class ContractsController : Controller
     {
         try
         {
-            await _contracts.UpdateStatusAsync(id, newStatus);
+            await _api.ChangeContractStatusAsync(id, newStatus);
             TempData["Success"] = $"Status changed to {newStatus}.";
         }
-        catch (InvalidOperationException ex)
+        catch (ApiException ex)
         {
             TempData["Error"] = ex.Message;
         }
@@ -151,7 +145,7 @@ public class ContractsController : Controller
 
     private async Task PopulateClientsAsync()
     {
-        var clients = await _clients.GetAllAsync();
+        var clients = await _api.GetClientsAsync();
         ViewBag.Clients = new SelectList(clients, "Id", "Name");
     }
 }

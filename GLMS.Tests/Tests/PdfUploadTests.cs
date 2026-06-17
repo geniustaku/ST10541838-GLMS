@@ -1,6 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Http;
-using GLMS.Web.Services;
+using GLMS.Api.Services;
 using Xunit;
 
 namespace GLMS.Tests.Tests;

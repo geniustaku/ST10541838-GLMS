@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using GLMS.Web.Data;
-using GLMS.Web.Models;
-using GLMS.Web.Models.Enums;
-using GLMS.Web.Repositories;
+using GLMS.Api.Data;
+using GLMS.Api.Models;
+using GLMS.Api.Models.Enums;
+using GLMS.Api.Repositories;
 using Xunit;
 
 namespace GLMS.Tests.Tests;

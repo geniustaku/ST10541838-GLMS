@@ -27,8 +27,7 @@ public class Contract
     [Display(Name = "Signed Agreement")]
     public string? SignedAgreementPath { get; set; }
 
-    public ICollection<ServiceRequest> ServiceRequests { get; set; } = new List<ServiceRequest>();
+    public List<ServiceRequest> ServiceRequests { get; set; } = new();
 
-    // Convenience domain helper — referenced from views and the workflow validator.
     public bool IsActive() => Status == ContractStatus.Active;
 }

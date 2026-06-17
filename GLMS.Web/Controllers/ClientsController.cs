@@ -1,22 +1,26 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using GLMS.Web.Models;
-using GLMS.Web.Services.Interfaces;
+using GLMS.Web.Services;
 
 namespace GLMS.Web.Controllers;
 
 [Authorize]
 public class ClientsController : Controller
 {
-    private readonly IClientService _clients;
+    private readonly ApiClient _api;
 
-    public ClientsController(IClientService clients) => _clients = clients;
+    public ClientsController(ApiClient api) => _api = api;
 
-    public async Task<IActionResult> Index() => View(await _clients.GetAllAsync());
+    public async Task<IActionResult> Index()
+    {
+        var clients = await _api.GetClientsAsync();
+        return View(clients);
+    }
 
     public async Task<IActionResult> Details(int id)
     {
-        var client = await _clients.GetByIdAsync(id);
+        var client = await _api.GetClientAsync(id);
         if (client == null) return NotFound();
         return View(client);
     }
@@ -28,14 +32,22 @@ public class ClientsController : Controller
     public async Task<IActionResult> Create(Client client)
     {
         if (!ModelState.IsValid) return View(client);
-        await _clients.CreateAsync(client);
-        TempData["Success"] = $"Client \"{client.Name}\" created.";
-        return RedirectToAction(nameof(Index));
+        try
+        {
+            await _api.CreateClientAsync(client);
+            TempData["Success"] = $"Client \"{client.Name}\" created.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (ApiException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(client);
+        }
     }
 
     public async Task<IActionResult> Edit(int id)
     {
-        var client = await _clients.GetByIdAsync(id);
+        var client = await _api.GetClientAsync(id);
         if (client == null) return NotFound();
         return View(client);
     }
@@ -46,14 +58,23 @@ public class ClientsController : Controller
     {
         if (id != client.Id) return NotFound();
         if (!ModelState.IsValid) return View(client);
-        await _clients.UpdateAsync(client);
-        TempData["Success"] = "Client updated.";
-        return RedirectToAction(nameof(Index));
+
+        try
+        {
+            await _api.UpdateClientAsync(client);
+            TempData["Success"] = "Client updated.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (ApiException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(client);
+        }
     }
 
     public async Task<IActionResult> Delete(int id)
     {
-        var client = await _clients.GetByIdAsync(id);
+        var client = await _api.GetClientAsync(id);
         if (client == null) return NotFound();
         ViewBag.ContractCount = client.Contracts.Count;
         return View(client);
@@ -65,10 +86,10 @@ public class ClientsController : Controller
     {
         try
         {
-            await _clients.DeleteAsync(id);
+            await _api.DeleteClientAsync(id);
             TempData["Success"] = "Client deleted.";
         }
-        catch (InvalidOperationException ex)
+        catch (ApiException ex)
         {
             TempData["Error"] = ex.Message;
         }

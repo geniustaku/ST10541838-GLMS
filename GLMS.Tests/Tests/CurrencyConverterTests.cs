@@ -1,6 +1,6 @@
 using Moq;
-using GLMS.Web.Services;
-using GLMS.Web.Services.Interfaces;
+using GLMS.Api.Services;
+using GLMS.Api.Services.Interfaces;
 using Xunit;
 
 namespace GLMS.Tests.Tests;

@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS.Web", "GLMS.Web\GLMS.W
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS.Tests", "GLMS.Tests\GLMS.Tests.csproj", "{F8BA5FB6-2A63-417F-B5F4-44C26890016C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GLMS.Api", "GLMS.Api\GLMS.Api.csproj", "{D9B36B01-8C2C-4592-9320-AD3F76D1E644}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{F8BA5FB6-2A63-417F-B5F4-44C26890016C}.Release|x64.Build.0 = Release|Any CPU
 		{F8BA5FB6-2A63-417F-B5F4-44C26890016C}.Release|x86.ActiveCfg = Release|Any CPU
 		{F8BA5FB6-2A63-417F-B5F4-44C26890016C}.Release|x86.Build.0 = Release|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Debug|x64.Build.0 = Debug|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Debug|x86.Build.0 = Debug|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Release|x64.ActiveCfg = Release|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Release|x64.Build.0 = Release|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Release|x86.ActiveCfg = Release|Any CPU
+		{D9B36B01-8C2C-4592-9320-AD3F76D1E644}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

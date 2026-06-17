@@ -3,16 +3,16 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using GLMS.Web.Services;
 using GLMS.Web.ViewModels;
 
 namespace GLMS.Web.Controllers;
 
-// Single-operator login backed by configuration. No user table is required.
 public class AccountController : Controller
 {
-    private readonly IConfiguration _config;
+    private readonly ApiClient _api;
 
-    public AccountController(IConfiguration config) => _config = config;
+    public AccountController(ApiClient api) => _api = api;
 
     [AllowAnonymous]
     [HttpGet]
@@ -29,18 +29,18 @@ public class AccountController : Controller
     {
         if (!ModelState.IsValid) return View(model);
 
-        var expectedUsername = _config["Admin:Username"];
-        var expectedPassword = _config["Admin:Password"];
-
-        // Fail closed if the operator account has not been configured.
-        if (string.IsNullOrWhiteSpace(expectedUsername) || string.IsNullOrWhiteSpace(expectedPassword))
+        string? token;
+        try
         {
-            ModelState.AddModelError(string.Empty, "Operator account is not configured.");
+            token = await _api.LoginAsync(model.Username, model.Password);
+        }
+        catch
+        {
+            ModelState.AddModelError(string.Empty, "Could not reach the API. Please try again shortly.");
             return View(model);
         }
 
-        if (!string.Equals(model.Username, expectedUsername, StringComparison.Ordinal) ||
-            !string.Equals(model.Password, expectedPassword, StringComparison.Ordinal))
+        if (token == null)
         {
             ModelState.AddModelError(string.Empty, "Invalid username or password.");
             return View(model);
@@ -49,17 +49,17 @@ public class AccountController : Controller
         var claims = new List<Claim>
         {
             new(ClaimTypes.Name, model.Username),
-            new(ClaimTypes.Role, "Admin")
+            new(ClaimTypes.Role, "Operator"),
+            new("jwt", token)
         };
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        var principal = new ClaimsPrincipal(identity);
 
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
-            new AuthenticationProperties { IsPersistent = false });
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
         if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+        {
             return Redirect(model.ReturnUrl);
-
+        }
         return RedirectToAction("Index", "Home");
     }
 

@@ -1,10 +1,10 @@
 using Moq;
-using GLMS.Web.Models;
-using GLMS.Web.Models.Enums;
-using GLMS.Web.Repositories.Interfaces;
-using GLMS.Web.Services;
-using GLMS.Web.Services.Interfaces;
-using GLMS.Web.ViewModels;
+using GLMS.Api.Models;
+using GLMS.Api.Models.Enums;
+using GLMS.Api.Repositories.Interfaces;
+using GLMS.Api.Services;
+using GLMS.Api.Services.Interfaces;
+using GLMS.Api.Dtos;
 using Xunit;
 
 namespace GLMS.Tests.Tests;
@@ -36,7 +36,7 @@ public class ServiceRequestWorkflowTests
         var contract = new Contract { Id = 1, Status = ContractStatus.Active };
         var service = BuildService(contract);
 
-        var request = await service.CreateAsync(new ServiceRequestViewModel
+        var request = await service.CreateAsync(new ServiceRequestDto
         {
             ContractId = 1,
             Description = "Cross-border haulage Lisbon → Madrid",
@@ -55,7 +55,7 @@ public class ServiceRequestWorkflowTests
         var service = BuildService(new Contract { Id = 1, Status = ContractStatus.Expired });
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.CreateAsync(new ServiceRequestViewModel { ContractId = 1, Description = "x", CostUSD = 10m }));
+            service.CreateAsync(new ServiceRequestDto { ContractId = 1, Description = "x", CostUSD = 10m }));
 
         Assert.Contains("expired", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
@@ -66,7 +66,7 @@ public class ServiceRequestWorkflowTests
         var service = BuildService(new Contract { Id = 1, Status = ContractStatus.OnHold });
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.CreateAsync(new ServiceRequestViewModel { ContractId = 1, Description = "x", CostUSD = 10m }));
+            service.CreateAsync(new ServiceRequestDto { ContractId = 1, Description = "x", CostUSD = 10m }));
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class ServiceRequestWorkflowTests
         var service = BuildService(new Contract { Id = 1, Status = ContractStatus.Draft });
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.CreateAsync(new ServiceRequestViewModel { ContractId = 1, Description = "x", CostUSD = 10m }));
+            service.CreateAsync(new ServiceRequestDto { ContractId = 1, Description = "x", CostUSD = 10m }));
     }
 
     [Fact]
@@ -84,6 +84,6 @@ public class ServiceRequestWorkflowTests
         var service = BuildService(null);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.CreateAsync(new ServiceRequestViewModel { ContractId = 99, Description = "x", CostUSD = 10m }));
+            service.CreateAsync(new ServiceRequestDto { ContractId = 99, Description = "x", CostUSD = 10m }));
     }
 }

@@ -20,5 +20,5 @@ public class Client
     [StringLength(80)]
     public string Region { get; set; } = string.Empty;
 
-    public ICollection<Contract> Contracts { get; set; } = new List<Contract>();
+    public List<Contract> Contracts { get; set; } = new();
 }

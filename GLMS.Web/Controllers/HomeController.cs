@@ -3,39 +3,38 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using GLMS.Web.Models;
 using GLMS.Web.Models.Enums;
-using GLMS.Web.Services.Interfaces;
+using GLMS.Web.Services;
 
 namespace GLMS.Web.Controllers;
 
 [Authorize]
 public class HomeController : Controller
 {
-    private readonly IClientService _clients;
-    private readonly IContractService _contracts;
-    private readonly IServiceRequestService _serviceRequests;
+    private readonly ApiClient _api;
 
-    public HomeController(
-        IClientService clients,
-        IContractService contracts,
-        IServiceRequestService serviceRequests)
-    {
-        _clients = clients;
-        _contracts = contracts;
-        _serviceRequests = serviceRequests;
-    }
+    public HomeController(ApiClient api) => _api = api;
 
     public async Task<IActionResult> Index()
     {
-        var allContracts = (await _contracts.GetAllAsync()).ToList();
+        try
+        {
+            var allContracts = await _api.FilterContractsAsync(null, null, null);
+            var clients = await _api.GetClientsAsync();
+            var serviceRequests = await _api.GetServiceRequestsAsync();
 
-        ViewBag.ClientCount = (await _clients.GetAllAsync()).Count();
-        ViewBag.ContractCount = allContracts.Count;
-        ViewBag.ActiveContracts = allContracts.Count(c => c.Status == ContractStatus.Active);
-        ViewBag.RequestCount = (await _serviceRequests.GetAllAsync()).Count();
+            ViewBag.ClientCount = clients.Count;
+            ViewBag.ContractCount = allContracts.Count;
+            ViewBag.ActiveContracts = allContracts.Count(c => c.Status == ContractStatus.Active);
+            ViewBag.RequestCount = serviceRequests.Count;
 
-        // Show the 5 most recently started contracts on the dashboard.
-        var recent = allContracts.OrderByDescending(c => c.StartDate).Take(5).ToList();
-        return View(recent);
+            var recent = allContracts.OrderByDescending(c => c.StartDate).Take(5).ToList();
+            return View(recent);
+        }
+        catch (Exception)
+        {
+            TempData["Error"] = "Could not reach the API. Please try again shortly.";
+            return View(new List<Contract>());
+        }
     }
 
     [AllowAnonymous]

@@ -20,7 +20,6 @@ public class ServiceRequestViewModel
 
     public ServiceRequestStatus Status { get; set; } = ServiceRequestStatus.Pending;
 
-    // Populated by controller actions for display on the form.
     public Contract? Contract { get; set; }
     public decimal? PreviewZar { get; set; }
     public string? ConversionError { get; set; }
